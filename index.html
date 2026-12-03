@@ -15,9 +15,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <script src="config.js?v=4"></script>
 <script src="horario.js?v=3"></script>
+<script src="animal.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
@@ -200,8 +201,8 @@ function tarjetas(especie) {
   return lista.map(a => `
     <a class="animal" href="#animal/${a.id}">
       <div class="foto" style="background-image:url('${esc(foto(a))}')">${a.estado !== "En adopción" ? `<span class="estado">${esc(a.estado)}</span>` : ""}</div>
-      <h3>${esc(a.nombre)}</h3>
-      <p>${esc(a.sexo || "")}<br>${esc(a.edad_aprox || "")}</p>
+      <h3>${esc(tituloAnimal(a))}</h3>
+      <p>${esc([a.sexo, a.edad_aprox].filter(Boolean).join(" · "))}<br><span class="nro">${esc(nroAnimal(a))}</span></p>
     </a>`).join("");
 }
 
@@ -215,7 +216,8 @@ function vAnimal(id) {
     <div class="ficha">
       <div class="foto" style="background-image:url('${esc(foto(a))}')"></div>
       <div>
-        <h1>${esc(a.nombre)}</h1>
+        <h1>${esc(tituloAnimal(a))}</h1>
+        ${a.nro ? `<p class="bajada">${esc(nroAnimal(a))}</p>` : ""}
         ${a.descripcion ? `<p class="desc">${esc(a.descripcion)}</p>` : ""}
         <ul class="datos">
           <li><span>Sexo</span><b>${esc(a.sexo || "—")}</b></li>
@@ -226,8 +228,8 @@ function vAnimal(id) {
           <li><span>Estado</span><b>${esc(a.estado)}</b></li>
         </ul>
         ${a.estado === "En adopción"
-          ? `<button class="btn btn-azul btn-ancho" onclick="formAdopcion('${a.id}')">Quiero adoptar a ${esc(a.nombre)}</button>`
-          : `<p class="bajada">${esc(a.nombre)} ya tiene una adopción en curso.</p>`}
+          ? `<button class="btn btn-azul btn-ancho" onclick="formAdopcion('${a.id}')">Quiero adoptar ${esc(aQuien(a))}</button>`
+          : `<p class="bajada">Ya tiene una adopción en curso.</p>`}
       </div>
     </div>`;
 }
@@ -271,7 +273,7 @@ function vFinales() {
   return `
     <h1>Finales felices</h1>
     <p class="bajada">Gracias a quienes abren las puertas de su casa.</p>
-    ${ad.length ? `<div class="adoptados">${ad.map(a => `<div><div class="foto" style="background-image:url('${esc(foto(a))}')"></div><b>${esc(a.nombre)}</b></div>`).join("")}</div>` : `<p class="vacio">Pronto vas a ver acá las historias de adopción.</p>`}`;
+    ${ad.length ? `<div class="adoptados">${ad.map(a => `<div><div class="foto" style="background-image:url('${esc(foto(a))}')"></div><b>${esc(tituloAnimal(a))}</b></div>`).join("")}</div>` : `<p class="vacio">Pronto vas a ver acá las historias de adopción.</p>`}`;
 }
 
 /* ---------- Veterinarias ---------- */
@@ -355,7 +357,8 @@ function formAdopcion(id) {
   const a = animales.find(x => x.id === id);
   abrirModal(`
     <form class="form" id="fAdop">
-      <h2>Adoptar a ${esc(a.nombre)}</h2>
+      <h2>Adoptar ${esc(aQuien(a))}</h2>
+      ${a.nro ? `<p class="sub">${esc(refAnimal(a))}</p>` : ""}
       <p class="sub">Completá con sinceridad: nos ayuda a encontrar el mejor hogar.</p>
       <div class="dos"><label>Nombre y apellido<input name="nombre" required autocomplete="name"></label><label>Teléfono o WhatsApp<input name="telefono" required inputmode="tel" autocomplete="tel"></label></div>
       <div class="dos"><label>Email (opcional)<input name="email" type="email" autocomplete="email"></label><label>Localidad<input name="localidad" placeholder="Chuy, 18 de Julio, La Coronilla…"></label></div>
@@ -378,8 +381,8 @@ function formAdopcion(id) {
       compra_venta: d.compra_venta === "si", acepta_seguimiento: !!d.acepta_seguimiento, mensaje: d.mensaje || null,
     });
     if (error) { $("fMsg").innerHTML = `<div class="msg error">No se pudo enviar. Revisá tu conexión e intentá de nuevo.</div>`; btn.disabled = false; btn.textContent = "Enviar solicitud"; return; }
-    const wa = ORG.whatsapp ? `<a class="btn btn-borde btn-ancho" target="_blank" rel="noopener" href="https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Hola, envié una solicitud para adoptar a ${a.nombre}. Soy ${d.nombre}.`)}">Avisar por WhatsApp</a>` : "";
-    f.innerHTML = `<h2>Gracias, ${esc(d.nombre.split(" ")[0])}</h2><p class="sub">Recibimos tu solicitud para adoptar a ${esc(a.nombre)}. Un voluntario te va a contactar al ${esc(d.telefono)}.</p>${wa}`;
+    const wa = ORG.whatsapp ? `<a class="btn btn-borde btn-ancho" target="_blank" rel="noopener" href="https://wa.me/${ORG.whatsapp}?text=${encodeURIComponent(`Hola, envié una solicitud para adoptar a ${refAnimal(a)}. Soy ${d.nombre}.`)}">Avisar por WhatsApp</a>` : "";
+    f.innerHTML = `<h2>Gracias, ${esc(d.nombre.split(" ")[0])}</h2><p class="sub">Recibimos tu solicitud para adoptar ${esc(aQuien(a))} (${esc(nroAnimal(a))}). Un voluntario te va a contactar al ${esc(d.telefono)}.</p>${wa}`;
   });
 }
 

@@ -168,3 +168,11 @@ grant select on public.veterinarias to anon, authenticated;
 grant all on public.veterinarias to authenticated;
 create policy "veterinarias: lectura pública" on public.veterinarias for select to anon, authenticated using (activa or public.es_voluntario());
 create policy "veterinarias: gestión voluntarios" on public.veterinarias for all to authenticated using (public.es_voluntario()) with check (public.es_voluntario());
+
+-- ============================================================
+-- Parte 4: muchos animales son abandonados y no tienen nombre
+-- El nombre pasa a ser opcional y cada animal tiene un número (N.º)
+-- ============================================================
+alter table public.animales alter column nombre drop not null;
+alter table public.animales add column if not exists nro bigint generated always as identity;
+create unique index if not exists animales_nro_idx on public.animales(nro);

@@ -74,6 +74,7 @@ h1,h2,h3{line-height:1.15;letter-spacing:-.015em;font-weight:800}
 .animal .foto{aspect-ratio:1;background:var(--gris-claro) center/cover;position:relative}
 .animal h3{font-size:1.55rem;font-weight:700;margin:1rem 0 .55rem}
 .animal p{font-weight:700;color:#2b2e35;font-size:1.05rem;line-height:1.7}
+.animal .nro{font-weight:500;color:var(--gris);font-size:.9rem}
 .animal .estado{position:absolute;left:0;bottom:0;background:var(--amarillo);font-weight:800;font-size:.85rem;padding:.35rem .8rem}
 .vacio{color:var(--gris);padding:2rem 0}
 

@@ -7,10 +7,11 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="config.js?v=4"></script>
 <script src="horario.js?v=3"></script>
+<script src="animal.js?v=1"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -132,7 +133,7 @@ async function cargarAnimales() {
   $("tAnimales").innerHTML = data.length ? data.map(a => `
     <div class="fila-a">
       <div class="mini" style="background-image:url('${esc((a.fotos||[])[0]||"")}')"></div>
-      <div><b>${esc(a.nombre)}</b> <span class="gris">· ${esc([a.especie,a.sexo,a.edad_aprox].filter(Boolean).join(" · "))}</span><br>
+      <div><b>${esc(tituloAnimal(a))}</b> <span class="gris">· ${esc([nroAnimal(a),a.especie,a.sexo,a.edad_aprox].filter(Boolean).join(" · "))}</span><br>
         <select onchange="cambiarEstado('${a.id}', this.value)">${ESTADOS.map(s => `<option ${s===a.estado?"selected":""}>${s}</option>`).join("")}</select></div>
       <div class="acc"><button class="btn btn-borde" onclick="formAnimal('${a.id}')">Editar</button><button class="btn btn-borde" style="color:var(--rojo)" onclick="borrarAnimal('${a.id}')">Borrar</button></div>
     </div>`).join("") : `<p class="gris">Todavía no hay animales cargados.</p>`;
@@ -143,7 +144,7 @@ async function cambiarEstado(id, estado) {
 }
 function borrarAnimal(id) {
   const a = animales.find(x => x.id === id);
-  abrirModal(`<div class="form"><h2>¿Borrar a ${esc(a.nombre)}?</h2><p class="sub">Esto no se puede deshacer. Si ya fue adoptado, mejor cambiá su estado a "Adoptado" para que aparezca en Finales felices.</p>
+  abrirModal(`<div class="form"><h2>¿Borrar ${esc(aQuien(a))}?</h2><p class="sub">Esto no se puede deshacer. Si ya fue adoptado, mejor cambiá su estado a "Adoptado" para que aparezca en Finales felices.</p>
     <div style="display:flex;gap:.6rem"><button class="btn btn-azul" onclick="cerrarModal()">Cancelar</button><button class="btn btn-borde" style="color:var(--rojo)" onclick="confirmarBorrar('${id}')">Sí, borrar</button></div></div>`);
 }
 async function confirmarBorrar(id) { const { error } = await sb.from("animales").delete().eq("id", id); cerrarModal(); if (error) return alertar(error.message); cargarAnimales(); }
@@ -167,8 +168,8 @@ function formAnimal(id) {
   const sel = (n, ops, v) => `<select name="${n}">${ops.map(o => `<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`;
   abrirModal(`
   <form class="form" id="fAnimal">
-    <h2>${id ? "Editar a " + esc(a.nombre) : "Cargar animal"}</h2>
-    <div class="fila"><label>Nombre<input name="nombre" required value="${esc(a.nombre||"")}"></label><label>Especie${sel("especie",["Perro","Gato","Otro"],a.especie)}</label></div>
+    <h2>${id ? "Editar " + esc(refAnimal(a)) : "Cargar animal"}</h2>
+    <div class="fila"><label>Nombre <span class="ayuda-h">(opcional, si no tiene dejalo vacío)</span><input name="nombre" value="${esc(a.nombre||"")}"></label><label>Especie${sel("especie",["Perro","Gato","Otro"],a.especie)}</label></div>
     <div class="fila"><label>Sexo${sel("sexo",["Hembra","Macho"],a.sexo)}</label><label>Edad aproximada<input name="edad_aprox" placeholder="2 meses, 3 años…" value="${esc(a.edad_aprox||"")}"></label></div>
     <div class="fila"><label>Tamaño${sel("tamano",["Chico","Mediano","Grande"],a.tamano)}</label><label>Estado${sel("estado",ESTADOS,a.estado)}</label></div>
     <label>Descripción<textarea name="descripcion" rows="3" placeholder="Carácter, cómo se lleva con otros animales, historia del rescate…">${esc(a.descripcion||"")}</textarea></label>
@@ -196,7 +197,7 @@ function formAnimal(id) {
         fotos.push(sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl);
       }
       const fila = {
-        nombre: fd.get("nombre").trim(), especie: fd.get("especie"), sexo: fd.get("sexo"), edad_aprox: fd.get("edad_aprox") || null,
+        nombre: fd.get("nombre").trim() || null, especie: fd.get("especie"), sexo: fd.get("sexo"), edad_aprox: fd.get("edad_aprox") || null,
         tamano: fd.get("tamano"), estado: fd.get("estado"), descripcion: fd.get("descripcion") || null,
         castrado: fd.has("castrado"), vacunado: fd.has("vacunado"), destacado: fd.has("destacado"), fotos,
       };
@@ -212,13 +213,13 @@ $("btnNuevo").onclick = () => formAnimal(null);
 
 // ---------- Solicitudes ----------
 async function cargarSolicitudes() {
-  const { data, error } = await sb.from("solicitudes_adopcion").select("*, animales(nombre)").order("creado_en", { ascending: false });
+  const { data, error } = await sb.from("solicitudes_adopcion").select("*, animales(nombre,especie,sexo,tamano,nro)").order("creado_en", { ascending: false });
   if (error) { $("tSolicitudes").innerHTML = `<div class="msg error">${esc(error.message)}</div>`; return; }
   const nuevas = data.filter(s => s.estado === "Nueva").length;
   $("nSol").textContent = nuevas ? `(${nuevas})` : "";
   $("tSolicitudes").innerHTML = data.length ? data.map(s => `
     <div class="sol">
-      <div><b>${esc(s.nombre)}</b> quiere adoptar a <b>${esc(s.animales?.nombre || "—")}</b> ${s.compra_venta ? '<span class="alerta">Compra/vende animales</span>' : ""}</div>
+      <div><b>${esc(s.nombre)}</b> quiere adoptar a <b>${esc(s.animales ? refAnimal(s.animales) : "—")}</b> ${s.compra_venta ? '<span class="alerta">Compra/vende animales</span>' : ""}</div>
       <div class="gris"><a href="https://wa.me/598${esc(s.telefono.replace(/\D/g,"").replace(/^0/,""))}" target="_blank" rel="noopener">${esc(s.telefono)}</a> · ${esc(s.localidad||"")} · ${esc(s.vivienda||"")} · ${new Date(s.creado_en).toLocaleDateString("es-UY")}</div>
       ${s.otros_animales ? `<div class="gris">Otros animales: ${esc(s.otros_animales)}</div>` : ""}
       ${s.mensaje ? `<div>“${esc(s.mensaje)}”</div>` : ""}
