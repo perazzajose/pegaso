@@ -122,6 +122,9 @@ h1,h2,h3{line-height:1.15;letter-spacing:-.015em;font-weight:800}
 .seg{display:inline-flex;border:1px solid var(--linea);border-radius:8px;overflow:hidden;margin-bottom:1rem}
 .seg button{border:0;background:#fff;padding:.65rem 1.1rem;font-weight:700;cursor:pointer;color:var(--gris)}
 .seg button.on{background:var(--tinta);color:#fff}
+.seg a{display:block;padding:.65rem 1.1rem;font-weight:700;color:var(--gris);background:#fff}
+.seg a.on{background:var(--tinta);color:#fff}
+.seg small{font-weight:500;opacity:.75;margin-left:.2rem}
 .vet-links{display:flex;gap:1.2rem;margin-top:.35rem}
 .vet-links a{color:var(--azul-link);font-weight:700;font-size:.92rem}
 .nota{color:var(--gris);font-size:.88rem;margin-top:1rem}

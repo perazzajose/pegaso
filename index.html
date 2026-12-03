@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <script src="config.js?v=4"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
@@ -49,24 +49,23 @@
 
 <header class="top">
   <div class="contenedor">
-    <a class="marca" href="#inicio">
+    <a class="marca" href="#adoptar">
       <img class="logo" src="img/logo.jpg" alt="Logo de Pegaso" width="46" height="46">
       <span>Pegaso<small>ONG para la protección animal</small></span>
     </a>
     <nav class="nav-esc" id="navEsc">
-      <a href="#perros">Perros</a>
-      <a href="#gatos">Gatos</a>
+      <a href="#adoptar">Adoptar</a>
+      <a href="#como-adoptar">Cómo adoptar</a>
       <a href="#veterinarias">Veterinarias</a>
       <a href="#ayudar">Ayudar</a>
-      <a href="#como-adoptar">Cómo adoptar</a>
+      <a href="#finales-felices">Finales felices</a>
     </nav>
     <button class="btn-menu" id="btnMenu" aria-label="Menú"><svg class="icono" style="width:30px;height:30px"><use href="#i-menu"/></svg></button>
   </div>
 </header>
 <nav class="menu-movil" id="menuMovil">
-  <a href="#inicio">Inicio</a>
-  <a href="#perros">Perros en adopción</a>
-  <a href="#gatos">Gatos en adopción</a>
+  <a href="#adoptar">Animales en adopción</a>
+  <a href="#como-adoptar">Cómo adoptar</a>
   <a href="#veterinarias">Veterinarias</a>
   <a href="#ayudar">Cómo ayudar</a>
   <div class="sub">
@@ -76,10 +75,10 @@
   </div>
   <a href="#como-adoptar">Cómo adoptar</a>
   <a href="#finales-felices">Finales felices</a>
+  <a id="menuWhatsapp" class="oculto" href="#" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
 </nav>
 <div class="franja"></div>
 
-<div class="banner oculto" id="banner"></div>
 <main class="pagina"><div class="contenedor" id="vista"></div></main>
 
 <footer>
@@ -91,8 +90,8 @@
 </footer>
 
 <nav class="barra-inf" id="barraInf">
-  <a href="#inicio" data-r="inicio"><svg class="icono"><use href="#i-casa"/></svg>Inicio</a>
-  <a href="#perros" data-r="perros gatos animal"><svg class="icono"><use href="#i-perro"/></svg>Adoptar</a>
+  <a href="#adoptar" data-r="adoptar perros gatos animal"><svg class="icono"><use href="#i-perro"/></svg>Adoptar</a>
+  <a href="#como-adoptar" data-r="como-adoptar"><svg class="icono"><use href="#i-lista"/></svg>Requisitos</a>
   <a href="#ayudar" data-r="ayudar" class="central"><span class="circulo"><svg class="icono"><use href="#i-corazon"/></svg></span>Donar</a>
   <a href="#veterinarias" data-r="veterinarias"><svg class="icono"><use href="#i-cruz"/></svg>Veterinarias</a>
   <a href="#menu" data-r="menu" id="barraMenu"><svg class="icono"><use href="#i-menu"/></svg>Más</a>
@@ -113,6 +112,7 @@ const fila = (href, icono, titulo, sub = "", extra = "", attrs = "") =>
 
 document.querySelectorAll("[data-org]").forEach(el => { if (ORG[el.dataset.org]) el.textContent = ORG[el.dataset.org]; });
 $("linkFacebook").href = ORG.facebook;
+if (ORG.whatsapp) { $("menuWhatsapp").href = `https://wa.me/${ORG.whatsapp}`; $("menuWhatsapp").classList.remove("oculto"); }
 if (ORG.whatsapp) $("pieWhatsapp").innerHTML = `· <a href="https://wa.me/${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`;
 
 /* ---------- Datos ---------- */
@@ -149,42 +149,15 @@ async function cargarDatos() {
 /* ---------- Vistas ---------- */
 const disponibles = esp => animales.filter(a => a.estado !== "Adoptado" && (!esp || a.especie === esp));
 
-function vInicio() {
-  const perros = disponibles("Perro").length, gatos = disponibles("Gato").length;
-  const turno = vets.find(v => v.turno), abiertas = vets.filter(v => v.h.estado === "abierta").length;
-  const vetSub = turno ? `De turno: ${esc(turno.nombre)}` : abiertas ? `${abiertas} abierta${abiertas > 1 ? "s" : ""} ahora` : "Horarios y ubicación";
-  return `
-    <div class="intro">
-      <h1>Adoptá en el Chuy</h1>
-      <p class="bajada">Perros y gatos rescatados por la ONG Pegaso buscan un hogar responsable.</p>
-    </div>
-    <ul class="filas">
-      ${fila("#perros", "perro", "Perros en adopción", `${perros} esperando hogar`)}
-      ${fila("#gatos", "gato", "Gatos en adopción", `${gatos} esperando hogar`)}
-      ${fila("#veterinarias", "cruz", "Veterinarias", vetSub, turno ? `<span class="etq verde">De turno</span>` : "")}
-    </ul>
-    <p class="grupo">Ayudar</p>
-    <ul class="filas">
-      ${fila("#ayudar", "plato", "Donar alimento e insumos", "Lo que más necesitamos")}
-      ${fila(esc(ORG.colecta), "billetera", "Donar dinero", "Colecta para veterinaria", "", 'target="_blank" rel="noopener"')}
-      ${fila("#ofrecer-transito", "hogar", "Ser hogar de tránsito")}
-      ${fila("#ofrecer-voluntariado", "mano", "Sumarme como voluntario")}
-    </ul>
-    <p class="grupo">Información</p>
-    <ul class="filas">
-      ${fila("#como-adoptar", "lista", "Cómo adoptar", "Requisitos y pasos")}
-      ${fila("#finales-felices", "estrella", "Finales felices", `${animales.filter(a => a.estado === "Adoptado").length} ya tienen familia`)}
-      ${ORG.whatsapp ? fila(`https://wa.me/${ORG.whatsapp}`, "chat", "Escribinos por WhatsApp", "", "", 'target="_blank" rel="noopener"') : ""}
-    </ul>`;
-}
-
 let filtroLista = { sexo: "", edad: "", tamano: "" };
 function vLista(especie) {
-  const titulo = especie === "Perro" ? "Perros" : "Gatos";
+  const n = e => disponibles(e).length;
+  const seg = (href, txt, on) => `<a href="${href}" class="${on ? "on" : ""}">${txt}</a>`;
   const sel = (k, nombre, ops) => `<select data-k="${k}" aria-label="${nombre}"><option value="">${nombre}</option>${ops.map(o => `<option ${filtroLista[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
   return `
-    <h1>${titulo}</h1>
-    <p class="bajada">Tocá a cualquiera para conocerlo y pedir su adopción.</p>
+    <h1>En adopción</h1>
+    <p class="bajada">Rescatados por la ONG Pegaso en el Chuy. Tocá a cualquiera para conocerlo y pedir su adopción.</p>
+    <nav class="seg">${seg("#adoptar", `Todos <small>${n()}</small>`, !especie)}${seg("#perros", `Perros <small>${n("Perro")}</small>`, especie === "Perro")}${seg("#gatos", `Gatos <small>${n("Gato")}</small>`, especie === "Gato")}</nav>
     <div class="filtros" id="filtrosLista">
       ${sel("sexo", "Sexo", ["Hembra", "Macho"])}
       ${sel("edad", "Edad", ["Cachorro", "Adulto", "Mayor"])}
@@ -197,7 +170,7 @@ function tarjetas(especie) {
     (!filtroLista.sexo || a.sexo === filtroLista.sexo) &&
     (!filtroLista.edad || etapa(a.edad_aprox) === filtroLista.edad) &&
     (!filtroLista.tamano || a.tamano === filtroLista.tamano));
-  if (!lista.length) return `<p class="vacio">No hay ${especie === "Perro" ? "perros" : "gatos"} con esos filtros por ahora.</p>`;
+  if (!lista.length) return `<p class="vacio">No hay ${especie === "Perro" ? "perros" : especie === "Gato" ? "gatos" : "animales"} con esos filtros por ahora.</p>`;
   return lista.map(a => `
     <a class="animal" href="#animal/${a.id}">
       <div class="foto" style="background-image:url('${esc(foto(a))}')">${a.estado !== "En adopción" ? `<span class="estado">${esc(a.estado)}</span>` : ""}</div>
@@ -208,11 +181,10 @@ function tarjetas(especie) {
 
 function vAnimal(id) {
   const a = animales.find(x => x.id === id);
-  if (!a) return `<a class="volver" href="#inicio">${ico("atras")}Volver</a><p class="vacio">No encontramos este animal.</p>`;
-  const lista = a.especie === "Gato" ? "gatos" : "perros";
+  if (!a) return `<a class="volver" href="#adoptar">${ico("atras")}Volver</a><p class="vacio">No encontramos este animal.</p>`;
   const si = b => b ? "Sí" : "No";
   return `
-    <a class="volver" href="#${lista}">${ico("atras")}${a.especie === "Gato" ? "Gatos" : "Perros"}</a>
+    <a class="volver" href="#adoptar" onclick="if(history.length>1){history.back();return false}">${ico("atras")}Volver</a>
     <div class="ficha">
       <div class="foto" style="background-image:url('${esc(foto(a))}')"></div>
       <div>
@@ -265,7 +237,7 @@ function vComoAdoptar() {
       <li><div><b>Adopción y seguimiento</b><span>Firmamos el compromiso y acompañamos la adaptación.</span></div></li>
     </ol>
     <div class="aviso">En Pegaso no apoyamos la compra y venta de animales. Si comprás o vendés animales, no serás seleccionado para adoptar.</div>
-    <div class="botones"><a class="btn btn-azul" href="#perros">Ver perros</a><a class="btn btn-borde" href="#gatos">Ver gatos</a></div>`;
+    <div class="botones"><a class="btn btn-azul" href="#adoptar">Ver animales en adopción</a></div>`;
 }
 
 function vFinales() {
@@ -318,27 +290,24 @@ function enfocar(id) { const m = marcadores[id]; if (!m) return; mapa.setView(m.
 
 /* ---------- Router ---------- */
 function router() {
-  let r = (location.hash || "#inicio").slice(1);
+  let r = (location.hash || "#adoptar").slice(1);
+  if (r === "inicio") r = "adoptar";
   $("menuMovil").classList.remove("abierto");
   if (r === "menu") { $("menuMovil").classList.add("abierto"); return; }
   if (r.startsWith("ofrecer-")) { formOfrecer(r === "ofrecer-transito" ? "Hogar de tránsito" : "Voluntariado"); history.replaceState(null, "", "#ayudar"); r = "ayudar"; }
   if (!datosListos) { $("vista").innerHTML = `<p class="vacio">Cargando…</p>`; return; }
   const [base, param] = r.split("/");
-  const vistas = { inicio: vInicio, perros: () => vLista("Perro"), gatos: () => vLista("Gato"), animal: () => vAnimal(param), ayudar: vAyudar, "como-adoptar": vComoAdoptar, "finales-felices": vFinales, veterinarias: vVeterinarias };
-  const fn = vistas[base] || vInicio;
-  const actual = vistas[base] ? base : "inicio";
+  const vistas = { adoptar: () => vLista(null), perros: () => vLista("Perro"), gatos: () => vLista("Gato"), animal: () => vAnimal(param), ayudar: vAyudar, "como-adoptar": vComoAdoptar, "finales-felices": vFinales, veterinarias: vVeterinarias };
+  const fn = vistas[base] || vistas.adoptar;
+  const actual = vistas[base] ? base : "adoptar";
   $("vista").innerHTML = fn();
-  // Banner con foto en inicio y listados
   const esp = actual === "gatos" ? "Gato" : actual === "perros" ? "Perro" : null;
-  const fb = disponibles(esp).find(foto);
-  const conBanner = ["inicio", "perros", "gatos"].includes(actual) && fb;
-  $("banner").classList.toggle("oculto", !conBanner);
-  if (conBanner) $("banner").style.backgroundImage = `url('${foto(fb)}')`;
-  if (esp) $("filtrosLista").addEventListener("change", e => { filtroLista[e.target.dataset.k] = e.target.value; $("grilla").innerHTML = tarjetas(esp); });
+  const conLista = ["adoptar", "perros", "gatos"].includes(actual);
+  if (conLista) $("filtrosLista").addEventListener("change", e => { filtroLista[e.target.dataset.k] = e.target.value; $("grilla").innerHTML = tarjetas(esp); });
   if (actual === "veterinarias") montarMapa();
   // Navegación activa
-  const espAnimal = animales.find(x => x.id === param)?.especie === "Gato" ? "gatos" : "perros";
-  document.querySelectorAll("#navEsc a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (actual === "animal" ? espAnimal : actual)));
+  const navActual = ["perros", "gatos", "animal"].includes(actual) ? "adoptar" : actual;
+  document.querySelectorAll("#navEsc a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + navActual));
   document.querySelectorAll("#barraInf a").forEach(a => a.classList.toggle("on", (a.dataset.r || "").split(" ").includes(actual)));
   window.scrollTo(0, 0);
 }
