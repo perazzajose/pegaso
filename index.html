@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 <script src="config.js?v=6"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
@@ -60,20 +60,12 @@
       <a href="#ayudar" data-solo-ong>Ayudar</a>
       <a href="#finales-felices">Finales felices</a>
     </nav>
-    <button class="btn-menu" id="btnMenu" aria-label="Menú"><svg class="icono" style="width:30px;height:30px"><use href="#i-menu"/></svg></button>
   </div>
 </header>
 <nav class="menu-movil" id="menuMovil">
-  <a href="#adoptar">Animales en adopción</a>
-  <a href="#como-adoptar">Cómo adoptar</a>
-  <a href="#veterinarias">Veterinarias</a>
-  <a href="#ayudar" data-solo-ong>Cómo ayudar</a>
-  <div class="sub" data-solo-ong>
-    <a href="#ayudar">Donar alimento e insumos</a>
-    <a href="#ofrecer-transito">Hogar de tránsito</a>
-    <a href="#ofrecer-voluntariado">Voluntariado</a>
-  </div>
   <a href="#finales-felices">Finales felices</a>
+  <a href="#ofrecer-transito" data-solo-ong>Ofrecer hogar de tránsito</a>
+  <a href="#ofrecer-voluntariado" data-solo-ong>Sumarme como voluntario</a>
   <a id="menuWhatsapp" class="oculto" href="#" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
 </nav>
 <div class="franja"></div>
@@ -83,15 +75,15 @@
 <footer>
   <div class="contenedor">
     <div><b data-org="nombre">ONG Pegaso Chuy</b><br><span data-org="ciudad">Chuy, Rocha</span>, Uruguay</div>
-    <div><a id="linkFacebook" href="#" target="_blank" rel="noopener">Facebook ·</a> <span id="pieWhatsapp"></span> <a href="admin.html">Panel</a></div>
+    <div class="pie-links"><a id="linkFacebook" href="#" target="_blank" rel="noopener">Facebook</a><a id="pieWhatsapp" class="oculto" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
     <div><span id="pieCredito">Sitio donado por</span> <a href="https://conectatumundo.net" target="_blank" rel="noopener">ConectaTuMundo</a></div>
   </div>
 </footer>
 
 <nav class="barra-inf" id="barraInf">
-  <a href="#adoptar" data-r="adoptar perros gatos animal"><svg class="icono"><use href="#i-perro"/></svg>Adoptar</a>
-  <a href="#como-adoptar" data-r="como-adoptar"><svg class="icono"><use href="#i-lista"/></svg><span id="lblRequisitos">Requisitos</span></a>
-  <a href="#ayudar" data-r="ayudar" class="central" data-solo-ong><span class="circulo"><svg class="icono"><use href="#i-corazon"/></svg></span>Donar</a>
+  <a href="#adoptar" data-r="adoptar perros gatos animal"><svg class="icono"><use href="#i-huella"/></svg>Adoptar</a>
+  <a href="#como-adoptar" data-r="como-adoptar"><svg class="icono"><use href="#i-lista"/></svg><span id="lblRequisitos">Cómo adoptar</span></a>
+  <a href="#ayudar" data-r="ayudar" class="central" data-solo-ong><span class="circulo"><svg class="icono"><use href="#i-corazon"/></svg></span>Ayudar</a>
   <a href="#veterinarias" data-r="veterinarias"><svg class="icono"><use href="#i-cruz"/></svg>Veterinarias</a>
   <a href="#menu" data-r="menu" id="barraMenu"><svg class="icono"><use href="#i-menu"/></svg>Más</a>
 </nav>
@@ -123,7 +115,7 @@ if (VITRINA) {
 if (ORG.logo) $("logoOrg").src = ORG.logo; else $("logoOrg").remove(); // sin logo: solo el nombre
 if (ORG.facebook) $("linkFacebook").href = ORG.facebook; else $("linkFacebook").remove();
 if (ORG.whatsapp) { $("menuWhatsapp").href = `https://wa.me/${ORG.whatsapp}`; $("menuWhatsapp").classList.remove("oculto"); }
-if (ORG.whatsapp) $("pieWhatsapp").innerHTML = `<a href="https://wa.me/${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> ·`;
+if (ORG.whatsapp) { $("pieWhatsapp").href = `https://wa.me/${ORG.whatsapp}`; $("pieWhatsapp").classList.remove("oculto"); }
 
 /* ---------- Datos ---------- */
 let animales = [], vets = [], datosListos = false;
@@ -238,7 +230,7 @@ function vAyudar() {
       <button class="btn btn-azul" onclick="formOfrecer('Donación de alimento')">Quiero donar</button>
       ${ORG.colecta ? `<a class="link-sec" href="${esc(ORG.colecta)}" target="_blank" rel="noopener">O doná dinero a la colecta</a>` : ""}
     </div>
-    <p class="grupo">Otras formas</p>
+    <h2 class="grupo">Otras formas de ayudar</h2>
     <ul class="filas">
       ${fila("#ofrecer-transito", "hogar", "Hogar de tránsito", "Recibí a un animal unas semanas")}
       ${fila("#ofrecer-voluntariado", "mano", "Voluntariado", "Traslados, eventos, difusión")}
@@ -341,8 +333,9 @@ function router() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", router);
-$("btnMenu").addEventListener("click", () => $("menuMovil").classList.toggle("abierto"));
-$("barraMenu").addEventListener("click", e => { e.preventDefault(); $("menuMovil").classList.toggle("abierto"); });
+$("barraMenu").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); $("barraMenu").classList.toggle("on", $("menuMovil").classList.toggle("abierto")); });
+// Tocar fuera del menú lo cierra
+document.addEventListener("click", e => { if ($("menuMovil").classList.contains("abierto") && !e.target.closest("#menuMovil")) { $("menuMovil").classList.remove("abierto"); $("barraMenu").classList.remove("on"); } });
 $("menuMovil").addEventListener("click", e => { if (e.target.closest("a")) $("menuMovil").classList.remove("abierto"); });
 
 /* ---------- Formularios ---------- */
