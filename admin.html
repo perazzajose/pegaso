@@ -7,9 +7,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -100,7 +100,10 @@ async function iniciar() {
   const { data: ok } = await sb.rpc("es_voluntario");
   if (!ok) { await sb.auth.signOut(); return mostrarLogin("Tu usuario no está habilitado como voluntario. Pedile a la ONG que te habilite."); }
   $("vLogin").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("salir").classList.remove("oculto");
-  cargarAnimales(); cargarSolicitudes(); cargarOfrecimientos(); cargarVets();
+  // En modo vitrina no hay formularios propios: se ocultan solicitudes y ayuda ofrecida
+  if (ORG.modo === "vitrina") document.querySelectorAll('[data-tab="solicitudes"],[data-tab="ofrecimientos"]').forEach(b => b.remove());
+  else { cargarSolicitudes(); cargarOfrecimientos(); }
+  cargarAnimales(); cargarVets();
 }
 function mostrarLogin(msg) {
   $("vLogin").classList.remove("oculto"); $("vApp").classList.add("oculto"); $("salir").classList.add("oculto");
@@ -163,6 +166,14 @@ function comprimir(file, max = 1200, q = .78) {
   });
 }
 
+// "099 123 456" → "59899123456" (formato de wa.me)
+function normalizarTel(t) {
+  const d = String(t || "").replace(/\D/g, "");
+  if (!d) return null;
+  if (d.startsWith("598")) return d;
+  return "598" + d.replace(/^0/, "");
+}
+
 function formAnimal(id) {
   const a = animales.find(x => x.id === id) || { especie: "Perro", estado: "En adopción", fotos: [] };
   const sel = (n, ops, v) => `<select name="${n}">${ops.map(o => `<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`;
@@ -178,6 +189,9 @@ function formAnimal(id) {
       <label class="opcion"><input type="checkbox" name="vacunado" ${a.vacunado?"checked":""}> Vacunado/a</label>
       <label class="opcion"><input type="checkbox" name="destacado" ${a.destacado?"checked":""}> Destacar en portada</label>
     </div>
+    <p class="ayuda-h" style="margin-top:.4rem"><b>Publicación original</b> · ${ORG.modo === "vitrina" ? "en este sitio, el botón de adoptar lleva acá" : "opcional, si el animal ya está publicado en otro lado"}</p>
+    <label>Link de la publicación <span class="ayuda-h">(Facebook, Instagram, etc.)</span><input name="enlace" type="url" inputmode="url" placeholder="https://www.facebook.com/…" value="${esc(a.enlace||"")}"></label>
+    <div class="fila"><label>Publicado por<input name="publicado_por" placeholder="Persona, grupo o protectora" value="${esc(a.publicado_por||"")}"></label><label>WhatsApp de contacto <span class="ayuda-h">(opcional)</span><input name="contacto" inputmode="tel" placeholder="099 123 456" value="${esc(a.contacto||"")}"></label></div>
     <label>Fotos (podés sacarlas con el celular)<input type="file" name="archivos" accept="image/*" multiple></label>
     <div class="previews">${(a.fotos||[]).map(u => `<img src="${esc(u)}" alt="">`).join("")}</div>
     <div id="aMsg"></div>
@@ -200,6 +214,8 @@ function formAnimal(id) {
         nombre: fd.get("nombre").trim() || null, especie: fd.get("especie"), sexo: fd.get("sexo"), edad_aprox: fd.get("edad_aprox") || null,
         tamano: fd.get("tamano"), estado: fd.get("estado"), descripcion: fd.get("descripcion") || null,
         castrado: fd.has("castrado"), vacunado: fd.has("vacunado"), destacado: fd.has("destacado"), fotos,
+        enlace: fd.get("enlace").trim() || null, publicado_por: fd.get("publicado_por").trim() || null,
+        contacto: normalizarTel(fd.get("contacto")),
       };
       const { error } = id ? await sb.from("animales").update(fila).eq("id", id) : await sb.from("animales").insert(fila);
       if (error) throw error;

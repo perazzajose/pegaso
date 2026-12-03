@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=6">
-<script src="config.js?v=4"></script>
+<link rel="stylesheet" href="styles.css?v=7">
+<script src="config.js?v=5"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -50,14 +50,14 @@
 <header class="top">
   <div class="contenedor">
     <a class="marca" href="#adoptar">
-      <img class="logo" src="img/logo.jpg" alt="Logo de Pegaso" width="46" height="46">
-      <span>Pegaso<small>ONG para la protección animal</small></span>
+      <img class="logo" id="logoOrg" src="img/logo.jpg" alt="Logo" width="46" height="46">
+      <span><span data-org="nombreCorto">Pegaso</span><small data-org="subtitulo">ONG para la protección animal</small></span>
     </a>
     <nav class="nav-esc" id="navEsc">
       <a href="#adoptar">Adoptar</a>
       <a href="#como-adoptar">Cómo adoptar</a>
       <a href="#veterinarias">Veterinarias</a>
-      <a href="#ayudar">Ayudar</a>
+      <a href="#ayudar" data-solo-ong>Ayudar</a>
       <a href="#finales-felices">Finales felices</a>
     </nav>
     <button class="btn-menu" id="btnMenu" aria-label="Menú"><svg class="icono" style="width:30px;height:30px"><use href="#i-menu"/></svg></button>
@@ -67,13 +67,12 @@
   <a href="#adoptar">Animales en adopción</a>
   <a href="#como-adoptar">Cómo adoptar</a>
   <a href="#veterinarias">Veterinarias</a>
-  <a href="#ayudar">Cómo ayudar</a>
-  <div class="sub">
+  <a href="#ayudar" data-solo-ong>Cómo ayudar</a>
+  <div class="sub" data-solo-ong>
     <a href="#ayudar">Donar alimento e insumos</a>
     <a href="#ofrecer-transito">Hogar de tránsito</a>
     <a href="#ofrecer-voluntariado">Voluntariado</a>
   </div>
-  <a href="#como-adoptar">Cómo adoptar</a>
   <a href="#finales-felices">Finales felices</a>
   <a id="menuWhatsapp" class="oculto" href="#" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
 </nav>
@@ -84,15 +83,15 @@
 <footer>
   <div class="contenedor">
     <div><b data-org="nombre">ONG Pegaso Chuy</b><br><span data-org="ciudad">Chuy, Rocha</span>, Uruguay</div>
-    <div><a id="linkFacebook" href="#" target="_blank" rel="noopener">Facebook</a> <span id="pieWhatsapp"></span> · <a href="admin.html">Voluntarios</a></div>
-    <div>Sitio donado por <a href="https://conectatumundo.net" target="_blank" rel="noopener">ConectaTuMundo</a></div>
+    <div><a id="linkFacebook" href="#" target="_blank" rel="noopener">Facebook ·</a> <span id="pieWhatsapp"></span> <a href="admin.html">Panel</a></div>
+    <div><span id="pieCredito">Sitio donado por</span> <a href="https://conectatumundo.net" target="_blank" rel="noopener">ConectaTuMundo</a></div>
   </div>
 </footer>
 
 <nav class="barra-inf" id="barraInf">
   <a href="#adoptar" data-r="adoptar perros gatos animal"><svg class="icono"><use href="#i-perro"/></svg>Adoptar</a>
-  <a href="#como-adoptar" data-r="como-adoptar"><svg class="icono"><use href="#i-lista"/></svg>Requisitos</a>
-  <a href="#ayudar" data-r="ayudar" class="central"><span class="circulo"><svg class="icono"><use href="#i-corazon"/></svg></span>Donar</a>
+  <a href="#como-adoptar" data-r="como-adoptar"><svg class="icono"><use href="#i-lista"/></svg><span id="lblRequisitos">Requisitos</span></a>
+  <a href="#ayudar" data-r="ayudar" class="central" data-solo-ong><span class="circulo"><svg class="icono"><use href="#i-corazon"/></svg></span>Donar</a>
   <a href="#veterinarias" data-r="veterinarias"><svg class="icono"><use href="#i-cruz"/></svg>Veterinarias</a>
   <a href="#menu" data-r="menu" id="barraMenu"><svg class="icono"><use href="#i-menu"/></svg>Más</a>
 </nav>
@@ -111,9 +110,20 @@ const fila = (href, icono, titulo, sub = "", extra = "", attrs = "") =>
   `<li><a class="fila-l" href="${href}" ${attrs}>${ico(icono)}<span class="txt"><b>${titulo}</b>${sub ? `<span>${sub}</span>` : ""}</span>${extra}<svg class="icono flecha"><use href="#i-flecha"/></svg></a></li>`;
 
 document.querySelectorAll("[data-org]").forEach(el => { if (ORG[el.dataset.org]) el.textContent = ORG[el.dataset.org]; });
-$("linkFacebook").href = ORG.facebook;
+// Modo vitrina: sin formulario propio, adoptar lleva a la publicación original (ver config.js)
+const VITRINA = ORG.modo === "vitrina";
+if (VITRINA) {
+  document.querySelectorAll("[data-solo-ong]").forEach(el => el.remove());
+  $("barraInf").classList.add("vitrina");
+  $("lblRequisitos").textContent = "Cómo funciona";
+  document.querySelector('#navEsc a[href="#como-adoptar"]').textContent = "Cómo funciona";
+  document.title = `${ORG.nombre} · Adopciones`;
+  $("pieCredito").textContent = "Un proyecto de";
+}
+if (ORG.logo) $("logoOrg").src = ORG.logo;
+if (ORG.facebook) $("linkFacebook").href = ORG.facebook; else $("linkFacebook").remove();
 if (ORG.whatsapp) { $("menuWhatsapp").href = `https://wa.me/${ORG.whatsapp}`; $("menuWhatsapp").classList.remove("oculto"); }
-if (ORG.whatsapp) $("pieWhatsapp").innerHTML = `· <a href="https://wa.me/${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`;
+if (ORG.whatsapp) $("pieWhatsapp").innerHTML = `<a href="https://wa.me/${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> ·`;
 
 /* ---------- Datos ---------- */
 let animales = [], vets = [], datosListos = false;
@@ -156,7 +166,7 @@ function vLista(especie) {
   const sel = (k, nombre, ops) => `<select data-k="${k}" aria-label="${nombre}"><option value="">${nombre}</option>${ops.map(o => `<option ${filtroLista[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
   return `
     <h1>En adopción</h1>
-    <p class="bajada">Rescatados por la ONG Pegaso en el Chuy. Tocá a cualquiera para conocerlo y pedir su adopción.</p>
+    <p class="bajada">${esc(ORG.bajada || "")}</p>
     <nav class="seg">${seg("#adoptar", `Todos <small>${n()}</small>`, !especie)}${seg("#perros", `Perros <small>${n("Perro")}</small>`, especie === "Perro")}${seg("#gatos", `Gatos <small>${n("Gato")}</small>`, especie === "Gato")}</nav>
     <div class="filtros" id="filtrosLista">
       ${sel("sexo", "Sexo", ["Hembra", "Macho"])}
@@ -182,7 +192,7 @@ function tarjetas(especie) {
 function vAnimal(id) {
   const a = animales.find(x => x.id === id);
   if (!a) return `<a class="volver" href="#adoptar">${ico("atras")}Volver</a><p class="vacio">No encontramos este animal.</p>`;
-  const si = b => b ? "Sí" : "No";
+  const si = b => b ? "Sí" : VITRINA ? "Consultar" : "No";
   return `
     <a class="volver" href="#adoptar" onclick="if(history.length>1){history.back();return false}">${ico("atras")}Volver</a>
     <div class="ficha">
@@ -199,11 +209,24 @@ function vAnimal(id) {
           <li><span>Vacunado/a</span><b>${si(a.vacunado)}</b></li>
           <li><span>Estado</span><b>${esc(a.estado)}</b></li>
         </ul>
-        ${a.estado === "En adopción"
-          ? `<button class="btn btn-azul btn-ancho" onclick="formAdopcion('${a.id}')">Quiero adoptar ${esc(aQuien(a))}</button>`
-          : `<p class="bajada">Ya tiene una adopción en curso.</p>`}
+        ${a.estado !== "En adopción" ? `<p class="bajada">Ya tiene una adopción en curso.</p>` : VITRINA ? botonesVitrina(a) : `
+          <button class="btn btn-azul btn-ancho" onclick="formAdopcion('${a.id}')">Quiero adoptar ${esc(aQuien(a))}</button>
+          ${linkSeguro(a.enlace) ? `<a class="link-original" href="${esc(a.enlace)}" target="_blank" rel="noopener">Ver publicación original</a>` : ""}`}
       </div>
     </div>`;
+}
+
+// Solo se aceptan links http(s) cargados desde el panel
+const linkSeguro = u => /^https?:\/\//i.test(String(u || "").trim());
+const waLink = (num, txt) => `https://wa.me/${String(num).replace(/\D/g, "")}?text=${encodeURIComponent(txt)}`;
+function botonesVitrina(a) {
+  const msg = `Hola, vi ${tituloAnimal(a)} (${nroAnimal(a)}) en ${ORG.nombre} y me interesa adoptar.`;
+  const btns = [];
+  if (linkSeguro(a.enlace)) btns.push(`<a class="btn btn-azul btn-ancho" href="${esc(a.enlace)}" target="_blank" rel="noopener">Ver publicación y adoptar</a>`);
+  if (a.contacto) btns.push(`<a class="btn ${btns.length ? "btn-borde" : "btn-azul"} btn-ancho" href="${esc(waLink(a.contacto, msg))}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`);
+  if (!btns.length && ORG.whatsapp) btns.push(`<a class="btn btn-azul btn-ancho" href="${esc(waLink(ORG.whatsapp, msg))}" target="_blank" rel="noopener">Consultar por WhatsApp</a>`);
+  return `${a.publicado_por ? `<p class="publicado">Publicado por <b>${esc(a.publicado_por)}</b></p>` : ""}
+    <div class="botones-col">${btns.join("") || `<p class="bajada">Pronto vamos a agregar el contacto para este aviso.</p>`}</div>`;
 }
 
 function vAyudar() {
@@ -228,6 +251,16 @@ function vAyudar() {
 }
 
 function vComoAdoptar() {
+  if (VITRINA) return `
+    <h1>Cómo funciona</h1>
+    <p class="bajada">${esc(ORG.descripcion || "")}</p>
+    <ol class="pasos">
+      <li><div><b>Mirás los animales</b><span>Cada aviso lo publicó una persona, un grupo o una protectora de la zona.</span></div></li>
+      <li><div><b>Vas a la publicación original</b><span>Desde la ficha, el botón te lleva al aviso o al WhatsApp de quien lo publicó.</span></div></li>
+      <li><div><b>Coordinás con quien lo publicó</b><span>La adopción la acuerdan directamente entre ustedes.</span></div></li>
+    </ol>
+    <div class="aviso">Adoptar es asumir una responsabilidad para toda la vida del animal. No compres ni vendas animales.</div>
+    <div class="botones"><a class="btn btn-azul" href="#adoptar">Ver animales en adopción</a></div>`;
   return `
     <h1>Cómo adoptar</h1>
     <p class="bajada">Adoptar es asumir una responsabilidad para toda la vida del animal.</p>
@@ -236,7 +269,7 @@ function vComoAdoptar() {
       <li><div><b>Te contactamos</b><span>Un voluntario conversa con vos y coordina una visita.</span></div></li>
       <li><div><b>Adopción y seguimiento</b><span>Firmamos el compromiso y acompañamos la adaptación.</span></div></li>
     </ol>
-    <div class="aviso">En Pegaso no apoyamos la compra y venta de animales. Si comprás o vendés animales, no serás seleccionado para adoptar.</div>
+    <div class="aviso">En ${esc(ORG.nombreCorto)} no apoyamos la compra y venta de animales. Si comprás o vendés animales, no serás seleccionado para adoptar.</div>
     <div class="botones"><a class="btn btn-azul" href="#adoptar">Ver animales en adopción</a></div>`;
 }
 
@@ -294,6 +327,7 @@ function router() {
   if (r === "inicio") r = "adoptar";
   $("menuMovil").classList.remove("abierto");
   if (r === "menu") { $("menuMovil").classList.add("abierto"); return; }
+  if (VITRINA && (r === "ayudar" || r.startsWith("ofrecer-"))) r = "adoptar";
   if (r.startsWith("ofrecer-")) { formOfrecer(r === "ofrecer-transito" ? "Hogar de tránsito" : "Voluntariado"); history.replaceState(null, "", "#ayudar"); r = "ayudar"; }
   if (!datosListos) { $("vista").innerHTML = `<p class="vacio">Cargando…</p>`; return; }
   const [base, param] = r.split("/");

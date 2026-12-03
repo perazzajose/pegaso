@@ -176,3 +176,10 @@ create policy "veterinarias: gestión voluntarios" on public.veterinarias for al
 alter table public.animales alter column nombre drop not null;
 alter table public.animales add column if not exists nro bigint generated always as identity;
 create unique index if not exists animales_nro_idx on public.animales(nro);
+
+-- ============================================================
+-- Parte 5: modo vitrina — link a la publicación original
+-- ============================================================
+alter table public.animales add column if not exists enlace text;
+alter table public.animales add column if not exists publicado_por text;
+alter table public.animales add column if not exists contacto text;
