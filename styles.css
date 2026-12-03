@@ -202,3 +202,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--azul);outline-of
 .publicado{color:var(--gris);margin-bottom:.8rem}
 .link-original{display:block;text-align:center;margin-top:.8rem;font-weight:700;color:var(--azul-link)}
 .barra-inf.vitrina{grid-template-columns:repeat(4,1fr)}
+
+/* Ayudar: menos ruido */
+.necesitamos{line-height:1.6;margin-bottom:1.6rem;max-width:58ch}
+.link-sec{text-align:center;font-weight:700;color:var(--azul-link);padding:.4rem}
+
+/* Móvil: más aire en las barras */
+@media (max-width:640px){
+  :root{--nav-h:70px}
+  .top .contenedor{width:calc(100% - 2.5rem)}
+  .marca{gap:.8rem}
+  .marca .logo{width:42px;height:42px}
+  .marca small{margin-top:.2rem}
+  .barra-inf{height:78px;border-radius:0;box-shadow:none;padding:0 .4rem env(safe-area-inset-bottom)}
+  .barra-inf a{gap:.35rem;font-size:.72rem;font-weight:600;color:var(--gris)}
+  .barra-inf a.on{font-weight:800}
+  .barra-inf a.on::before{border-radius:0;width:32px;height:3px}
+  .barra-inf .icono{width:22px;height:22px}
+  .barra-inf .central{transform:none}
+  .barra-inf .central .circulo{width:auto;height:auto;background:none;color:var(--azul);box-shadow:none;margin:0;border-radius:0}
+  .barra-inf .central .icono{width:22px;height:22px}
+  .pagina{padding-bottom:calc(78px + 2rem)}
+  footer{padding-bottom:calc(78px + 1.5rem)}
+}

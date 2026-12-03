@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script src="config.js?v=6"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
@@ -232,16 +232,11 @@ function botonesVitrina(a) {
 function vAyudar() {
   return `
     <h1>Cómo ayudar</h1>
-    <p class="bajada">Lo que más necesitamos es alimento e insumos: sin eso no podemos rescatar. Podés acercarlos o coordinamos para retirarlos.</p>
-    <ul class="insumos">
-      <li>${ico("plato")}Ración para perros y gatos</li>
-      <li>${ico("remedio")}Antiparasitarios y medicamentos</li>
-      <li>${ico("manta")}Mantas, camas y toallas</li>
-      <li>${ico("correa")}Collares, correas y bandejas sanitarias</li>
-    </ul>
+    <p class="bajada">Sin alimento e insumos no podemos rescatar.</p>
+    <p class="necesitamos"><b>Lo que más necesitamos:</b> ración, antiparasitarios y medicamentos, mantas y camas, collares, correas y bandejas.</p>
     <div class="botones">
-      <button class="btn btn-azul" onclick="formOfrecer('Donación de alimento')">Quiero donar insumos</button>
-      <a class="btn btn-borde" href="${esc(ORG.colecta)}" target="_blank" rel="noopener">Donar dinero</a>
+      <button class="btn btn-azul" onclick="formOfrecer('Donación de alimento')">Quiero donar</button>
+      ${ORG.colecta ? `<a class="link-sec" href="${esc(ORG.colecta)}" target="_blank" rel="noopener">O doná dinero a la colecta</a>` : ""}
     </div>
     <p class="grupo">Otras formas</p>
     <ul class="filas">
