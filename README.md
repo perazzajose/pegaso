@@ -10,7 +10,7 @@ Sitio donado por [ConectaTuMundo](https://conectatumundo.net) a la ONG Pegaso Ch
 
 ## Dos modos (`modo` en `config.js`)
 - **`ong`** (actual): sitio propio de Pegaso. Formulario de adopción, solicitudes en el panel, donaciones, tránsito y voluntariado.
-- **`vitrina`**: si Pegaso no lo quiere, el sitio queda como vitrina particular. Cada animal se carga en el panel con el **link de la publicación**, **quién lo publicó** y un **WhatsApp** opcional; el botón de adoptar lleva ahí. Se ocultan donar, ayudar, solicitudes y ofrecimientos. Para activarlo, usar el bloque comentado al final de `config.js` y cambiar logo, `<title>` y `og:image` de `index.html`.
+- **`vitrina`**: si Pegaso no lo quiere, el sitio queda como vitrina particular. Cada animal se carga en el panel con el **link de la publicación**, **quién lo publicó** y un **WhatsApp** opcional; el botón de adoptar lleva ahí. Se ocultan donar, ayudar, solicitudes y ofrecimientos. Para activarlo, usar el bloque comentado al final de `config.js` En vitrina no se muestra el logo de Pegaso (`logo: ""`); además hay que cambiar el `<title>`, el favicon y el `og:image` de `index.html` y `admin.html`, que hoy son de Pegaso.
 
 En modo `ong` el link de publicación también se puede cargar y aparece como "Ver publicación original".
 

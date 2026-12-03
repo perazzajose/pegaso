@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="styles.css?v=7">
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -120,7 +120,7 @@ if (VITRINA) {
   document.title = `${ORG.nombre} · Adopciones`;
   $("pieCredito").textContent = "Un proyecto de";
 }
-if (ORG.logo) $("logoOrg").src = ORG.logo;
+if (ORG.logo) $("logoOrg").src = ORG.logo; else $("logoOrg").remove(); // sin logo: solo el nombre
 if (ORG.facebook) $("linkFacebook").href = ORG.facebook; else $("linkFacebook").remove();
 if (ORG.whatsapp) { $("menuWhatsapp").href = `https://wa.me/${ORG.whatsapp}`; $("menuWhatsapp").classList.remove("oculto"); }
 if (ORG.whatsapp) $("pieWhatsapp").innerHTML = `<a href="https://wa.me/${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp</a> ·`;

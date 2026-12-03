@@ -9,7 +9,7 @@
 //                   solicitudes. Todo se carga igual desde el panel (admin.html).
 //
 // Para pasar a vitrina: reemplazar el bloque de abajo por el bloque comentado del final
-// (y cambiar logo, título y og:image de index.html si se usa otro dominio).
+// (y cambiar título y og:image de index.html si se usa otro dominio).
 window.ORG = {
   modo: "ong",
   nombre: "ONG Pegaso Chuy",
@@ -38,7 +38,7 @@ window.ORG = {
   lema: "Todos los avisos de adopción de la zona en un solo lugar",
   bajada: "Avisos de adopción publicados en la zona. Tocá a cualquiera para ver la publicación original y contactar a quien lo publicó.",
   descripcion: "Reunimos en un solo lugar los avisos de adopción del Chuy y la zona para que más animales encuentren hogar.",
-  logo: "img/logo.jpg",          // cambiar por un logo propio
+  logo: "",                      // sin logo: el encabezado muestra solo el nombre
   whatsapp: "",                  // contacto general del sitio (opcional)
   facebook: "",
   colecta: "",

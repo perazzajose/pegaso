@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=7">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="horario.js?v=3"></script>
 <script src="animal.js?v=1"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -49,7 +49,7 @@
 </style>
 </head>
 <body>
-<div class="barra"><div class="contenedor"><b style="display:flex;align-items:center;gap:.6rem"><img src="img/logo.jpg" alt="" width="40" height="40" style="border-radius:50%;background:#fff"> Panel · <span data-org="nombreCorto">Pegaso</span></b><div><a href="index.html" style="color:#fff;margin-right:1rem">Ver sitio</a><button id="salir" class="btn btn-amarillo oculto" style="padding:.45rem .9rem">Salir</button></div></div></div>
+<div class="barra"><div class="contenedor"><b style="display:flex;align-items:center;gap:.6rem"><img id="logoOrg" src="img/logo.jpg" alt="" width="40" height="40" style="border-radius:50%;background:#fff"> Panel · <span data-org="nombreCorto">Pegaso</span></b><div><a href="index.html" style="color:#fff;margin-right:1rem">Ver sitio</a><button id="salir" class="btn btn-amarillo oculto" style="padding:.45rem .9rem">Salir</button></div></div></div>
 
 <div class="contenedor panel">
   <!-- Login -->
@@ -93,12 +93,18 @@ let animales = [];
 function abrirModal(h){ $("modalCuerpo").innerHTML = h; $("modal").classList.add("abierto"); }
 function cerrarModal(){ $("modal").classList.remove("abierto"); }
 
+if (!ORG.logo) $("logoOrg").remove(); else $("logoOrg").src = ORG.logo;
+if (ORG.modo === "vitrina") {
+  document.querySelector("#vLogin h2").textContent = "Ingreso al panel";
+  document.querySelector("#vLogin p").textContent = "Usá el email y la contraseña de tu cuenta.";
+}
+
 // ---------- Sesión ----------
 async function iniciar() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return mostrarLogin();
   const { data: ok } = await sb.rpc("es_voluntario");
-  if (!ok) { await sb.auth.signOut(); return mostrarLogin("Tu usuario no está habilitado como voluntario. Pedile a la ONG que te habilite."); }
+  if (!ok) { await sb.auth.signOut(); return mostrarLogin(ORG.modo === "vitrina" ? "Tu usuario no está habilitado para cargar animales." : "Tu usuario no está habilitado como voluntario. Pedile a la ONG que te habilite."); }
   $("vLogin").classList.add("oculto"); $("vApp").classList.remove("oculto"); $("salir").classList.remove("oculto");
   // En modo vitrina no hay formularios propios: se ocultan solicitudes y ayuda ofrecida
   if (ORG.modo === "vitrina") document.querySelectorAll('[data-tab="solicitudes"],[data-tab="ofrecimientos"]').forEach(b => b.remove());
