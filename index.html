@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="styles.css?v=4">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="horario.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -128,10 +128,17 @@ function etapa(txt) {
 }
 
 async function cargarDatos() {
-  const [a, v] = await Promise.all([
-    sb.from("animales").select("*").order("destacado", { ascending: false }).order("creado_en", { ascending: false }),
-    sb.from("veterinarias").select("*").eq("activa", true).order("nombre"),
-  ]);
+  let a, v;
+  try {
+    [a, v] = await Promise.all([
+      sb.from("animales").select("*").order("destacado", { ascending: false }).order("creado_en", { ascending: false }),
+      sb.from("veterinarias").select("*").eq("activa", true).order("nombre"),
+    ]);
+  } catch (e) { a = { error: e }; }
+  if (a.error) {
+    $("vista").innerHTML = `<p class="vacio">No pudimos cargar los animales en este momento. <a href="#" onclick="location.reload();return false">Reintentar</a></p>`;
+    return;
+  }
   animales = a.data || [];
   vets = (v.data || []).map(x => ({ ...x, h: estadoHorario(x.horario), turno: deTurno(x) }));
   datosListos = true;
